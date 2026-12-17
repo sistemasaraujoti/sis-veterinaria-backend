@@ -1,0 +1,21 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<TargetFramework>net10.0</TargetFramework>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<Nullable>enable</Nullable>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\VeterinariaServicio.Producto.Dominio\VeterinariaServicio.Producto.Dominio.csproj" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<PackageReference Include="ClosedXML" Version="0.105.1" />
+		<PackageReference Include="FluentValidation" Version="12.1.1" />
+		<PackageReference Include="MediatR" Version="12.5.0" />
+		<PackageReference Include="QuestPDF" Version="2026.9.2" />
+		<PackageReference Include="System.Security.Cryptography.Xml" Version="10.0.14" />
+	</ItemGroup>
+
+</Project>
