@@ -7,6 +7,19 @@ using VeterinariaServicio.Producto.Aplicacion.Dtos;
 
 namespace VeterinariaServicio.Producto.Pruebas
 {
+    /// <summary>
+    /// Fact que se omite si los XSD oficiales de UBL 2.1 no están disponibles
+    /// (no se versionan en el repositorio: ver README, sección "Pruebas").
+    /// </summary>
+    public sealed class FactSiHayXsdAttribute : FactAttribute
+    {
+        public FactSiHayXsdAttribute()
+        {
+            if (!SunatXmlPruebas.HayXsd())
+                Skip = "Faltan los XSD de UBL 2.1 (Documentos-SUNAT/UBL-2.1-OASIS/xsd/maindoc).";
+        }
+    }
+
     public class SunatXmlPruebas
     {
         private static readonly XNamespace Cbc = "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2";
@@ -61,6 +74,14 @@ namespace VeterinariaServicio.Producto.Pruebas
         // ---------------------------------------------------------------
         // Validación contra los XSD oficiales de UBL 2.1 (OASIS)
         // ---------------------------------------------------------------
+        internal static bool HayXsd()
+        {
+            for (var dir = new DirectoryInfo(AppContext.BaseDirectory); dir != null; dir = dir.Parent)
+                if (Directory.Exists(Path.Combine(dir.FullName, "Documentos-SUNAT", "UBL-2.1-OASIS", "xsd", "maindoc")))
+                    return true;
+            return false;
+        }
+
         private static string CarpetaXsd()
         {
             var dir = new DirectoryInfo(AppContext.BaseDirectory);
@@ -103,19 +124,19 @@ namespace VeterinariaServicio.Producto.Pruebas
             return errores;
         }
 
-        [Fact]
+        [FactSiHayXsd]
         public void BoletaRus_cumple_el_XSD_de_UBL_21()
         {
             Assert.Empty(Validar(GeneradorXmlBoleta.Generar(BoletaRus())));
         }
 
-        [Fact]
+        [FactSiHayXsd]
         public void BoletaGravada_cumple_el_XSD_de_UBL_21()
         {
             Assert.Empty(Validar(GeneradorXmlBoleta.Generar(BoletaGravada())));
         }
 
-        [Fact]
+        [FactSiHayXsd]
         public void El_validador_XSD_detecta_un_XML_mal_armado()
         {
             // Control de la prueba anterior: si el validador no detectara errores, pasaría siempre.

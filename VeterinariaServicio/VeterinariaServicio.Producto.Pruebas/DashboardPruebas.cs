@@ -123,7 +123,7 @@ namespace VeterinariaServicio.Producto.Pruebas
         {
             var (repo, _, manejador) = Armar();
 
-            await manejador.Handle(new ConsultaDashboard.Ejecuta { PeriodoUsuario = pedido }, default);
+            await manejador.Handle(new ConsultaDashboard.Ejecuta { CodUsuario = "12345678", PeriodoUsuario = pedido }, default);
 
             Assert.Equal(esperado, repo.Periodo);
         }
@@ -137,7 +137,7 @@ namespace VeterinariaServicio.Producto.Pruebas
         {
             var (repo, _, manejador) = Armar();
 
-            await manejador.Handle(new ConsultaDashboard.Ejecuta { MesOffset = pedido }, default);
+            await manejador.Handle(new ConsultaDashboard.Ejecuta { CodUsuario = "12345678", MesOffset = pedido }, default);
 
             Assert.Equal(esperado, repo.Offset);
         }
