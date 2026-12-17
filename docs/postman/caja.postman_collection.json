@@ -1,0 +1,183 @@
+{
+  "info": {
+    "name": "Caja (sis-veterinaria)",
+    "description": "Pruebas de /api/caja por el Gateway. Ejecutar en orden: 1 a 9. Los ids se guardan solos en variables de la coleccion.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:6200/api" },
+    { "key": "usuario", "value": "12345678" },
+    { "key": "idCaja", "value": "" },
+    { "key": "idMovimiento", "value": "" },
+    { "key": "esperado", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "1. Caja actual (antes de abrir)",
+      "request": { "method": "GET", "url": "{{baseUrl}}/caja/actual" },
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('200', () => pm.response.to.have.status(200));",
+        "const j = pm.response.json();",
+        "pm.test('sin caja abierta -> abierta = false', () => pm.expect(j.abierta).to.eql(false));"
+      ] } }]
+    },
+    {
+      "name": "2. Abrir caja (S/ 100)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/caja/abrir",
+        "body": { "mode": "raw", "raw": "{\n  \"montoInicial\": 100,\n  \"codUsuario\": \"{{usuario}}\"\n}" }
+      },
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('200', () => pm.response.to.have.status(200));",
+        "const j = pm.response.json();",
+        "pm.test('devuelve idCaja', () => pm.expect(j.idCaja).to.be.above(0));",
+        "pm.collectionVariables.set('idCaja', j.idCaja);"
+      ] } }]
+    },
+    {
+      "name": "3. Abrir otra vez (debe fallar 400)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/caja/abrir",
+        "body": { "mode": "raw", "raw": "{\n  \"montoInicial\": 50,\n  \"codUsuario\": \"{{usuario}}\"\n}" }
+      },
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('400', () => pm.response.to.have.status(400));",
+        "pm.test('mensaje: ya hay una caja abierta', () => pm.expect(pm.response.json().mensaje).to.include('abierta'));"
+      ] } }]
+    },
+    {
+      "name": "4. Registrar egreso (S/ 15.50)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/caja/movimientos",
+        "body": { "mode": "raw", "raw": "{\n  \"tipo\": \"E\",\n  \"monto\": 15.50,\n  \"concepto\": \"Almuerzo personal\",\n  \"codUsuario\": \"{{usuario}}\"\n}" }
+      },
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('200', () => pm.response.to.have.status(200));",
+        "const j = pm.response.json();",
+        "pm.test('devuelve idMovimiento', () => pm.expect(j.idMovimiento).to.be.above(0));",
+        "pm.collectionVariables.set('idMovimiento', j.idMovimiento);"
+      ] } }]
+    },
+    {
+      "name": "5. Registrar ingreso (S/ 20)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/caja/movimientos",
+        "body": { "mode": "raw", "raw": "{\n  \"tipo\": \"I\",\n  \"monto\": 20,\n  \"concepto\": \"Sencillo extra\",\n  \"codUsuario\": \"{{usuario}}\"\n}" }
+      },
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('200', () => pm.response.to.have.status(200));"
+      ] } }]
+    },
+    {
+      "name": "6. Anular el egreso del paso 4",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/caja/movimientos/{{idMovimiento}}/anular",
+        "body": { "mode": "raw", "raw": "{\n  \"motivo\": \"Prueba de anulacion\",\n  \"codUsuario\": \"{{usuario}}\"\n}" }
+      },
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('204', () => pm.response.to.have.status(204));"
+      ] } }]
+    },
+    {
+      "name": "7. Caja actual (con movimientos)",
+      "request": { "method": "GET", "url": "{{baseUrl}}/caja/actual" },
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('200', () => pm.response.to.have.status(200));",
+        "const j = pm.response.json();",
+        "pm.test('caja abierta', () => pm.expect(j.abierta).to.eql(true));",
+        "pm.test('el egreso anulado no cuenta: egresos = 0', () => pm.expect(j.resumen.egresos).to.eql(0));",
+        "pm.test('ingresos = 20', () => pm.expect(j.resumen.ingresos).to.eql(20));",
+        "pm.test('esperado = inicial + ventas efectivo + 20', () =>",
+        "  pm.expect(j.resumen.efectivoEsperado).to.eql(j.resumen.montoInicial + j.resumen.ventasEfectivo + 20));",
+        "pm.test('lista 2 movimientos (uno anulado)', () => pm.expect(j.movimientos.length).to.eql(2));",
+        "pm.collectionVariables.set('esperado', j.resumen.efectivoEsperado);"
+      ] } }]
+    },
+    {
+      "name": "8. Cerrar con diferencia y SIN observacion (debe fallar 400)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/caja/{{idCaja}}/cerrar",
+        "body": { "mode": "raw", "raw": "{\n  \"efectivoContado\": 0,\n  \"codUsuario\": \"{{usuario}}\"\n}" }
+      },
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('400', () => pm.response.to.have.status(400));",
+        "pm.test('pide observacion', () => pm.expect(pm.response.json().mensaje).to.include('observaci'));"
+      ] } }]
+    },
+    {
+      "name": "9. Cerrar caja con el efectivo esperado (cuadra)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/caja/{{idCaja}}/cerrar",
+        "body": { "mode": "raw", "raw": "{\n  \"efectivoContado\": {{esperado}},\n  \"codUsuario\": \"{{usuario}}\"\n}" }
+      },
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('200', () => pm.response.to.have.status(200));",
+        "const j = pm.response.json();",
+        "pm.test('diferencia = 0', () => pm.expect(j.diferencia).to.eql(0));"
+      ] } }]
+    },
+    {
+      "name": "10. Historial (ultimos 30 dias)",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/caja/historial?desde={{desde}}&hasta={{hasta}}",
+          "host": ["{{baseUrl}}"], "path": ["caja", "historial"],
+          "query": [
+            { "key": "desde", "value": "{{desde}}" },
+            { "key": "hasta", "value": "{{hasta}}" }
+          ]
+        }
+      },
+      "event": [
+        { "listen": "prerequest", "script": { "type": "text/javascript", "exec": [
+          "const f = d => d.toISOString().slice(0, 10);",
+          "const hoy = new Date();",
+          "const antes = new Date(hoy.getTime() - 30 * 86400000);",
+          "pm.variables.set('desde', f(antes));",
+          "pm.variables.set('hasta', f(new Date(hoy.getTime() + 86400000)));"
+        ] } },
+        { "listen": "test", "script": { "type": "text/javascript", "exec": [
+          "pm.test('200', () => pm.response.to.have.status(200));",
+          "const j = pm.response.json();",
+          "pm.test('la caja recien cerrada esta en el historial', () => {",
+          "  const c = j.find(x => String(x.idCaja) === pm.collectionVariables.get('idCaja'));",
+          "  pm.expect(c).to.not.equal(undefined);",
+          "  pm.expect(c.estado).to.eql('C');",
+          "});"
+        ] } }
+      ]
+    },
+    {
+      "name": "11. Historial con rango invertido (debe fallar 400)",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/caja/historial?desde=2026-10-28&hasta=2026-10-01",
+          "host": ["{{baseUrl}}"], "path": ["caja", "historial"],
+          "query": [
+            { "key": "desde", "value": "2026-10-28" },
+            { "key": "hasta", "value": "2026-10-01" }
+          ]
+        }
+      },
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('400', () => pm.response.to.have.status(400));"
+      ] } }]
+    }
+  ]
+}
