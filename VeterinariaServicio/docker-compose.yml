@@ -1,0 +1,31 @@
+services:
+  veterinariaservicio.api.usuario:
+    image: ${DOCKER_REGISTRY-}veterinariaservicioapiusuario
+    build:
+      context: .
+      dockerfile: VeterinariaServicio.Api.Usuario/Dockerfile
+    networks:
+      - microservicenet
+
+  veterinariaservicio.api.producto:
+    image: ${DOCKER_REGISTRY-}veterinariaservicioapiproducto
+    build:
+      context: .
+      dockerfile: VeterinariaServicio.Api.Producto/Dockerfile
+    networks:
+      - microservicenet
+
+  veterinariaservicio.gateway:
+    image: ${DOCKER_REGISTRY-}veterinariaserviciogateway
+    build:
+      context: .
+      dockerfile: VeterinariaServicio.Gateway/Dockerfile
+    networks:
+      - microservicenet
+    depends_on:
+      - veterinariaservicio.api.usuario
+      - veterinariaservicio.api.producto
+
+networks:
+  microservicenet:
+    external: true

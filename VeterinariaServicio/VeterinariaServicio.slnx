@@ -1,0 +1,21 @@
+<Solution>
+  <Folder Name="/src/" />
+  <Folder Name="/src/Servicios/" />
+  <Folder Name="/src/Servicios/Producto/">
+    <Project Path="VeterinariaServicio.Api.Producto/VeterinariaServicio.Api.Producto.csproj" />
+    <Project Path="VeterinariaServicio.Producto.Aplicacion/VeterinariaServicio.Producto.Aplicacion.csproj" />
+    <Project Path="VeterinariaServicio.Producto.Dominio/VeterinariaServicio.Producto.Dominio.csproj" />
+    <Project Path="VeterinariaServicio.Producto.Infraestructura/VeterinariaServicio.Producto.Infraestructura.csproj" />
+    <Project Path="VeterinariaServicio.Producto.Pruebas/VeterinariaServicio.Producto.Pruebas.csproj" />
+  </Folder>
+  <Folder Name="/src/Servicios/Usuario/">
+    <Project Path="VeterinariaServicio.Api.Usuario/VeterinariaServicio.Api.Usuario.csproj" Id="301aba22-5508-416a-bc9f-d4dbf2cc2301" />
+    <Project Path="VeterinariaServicio.Usuario.Aplicacion/VeterinariaServicio.Usuario.Aplicacion.csproj" Id="63fd2041-eb21-4996-b382-774042546433" />
+    <Project Path="VeterinariaServicio.Usuario.Dominio/VeterinariaServicio.Usuario.Dominio.csproj" Id="2fb6c250-21e5-476a-874c-2afd0fd639f7" />
+    <Project Path="VeterinariaServicio.Usuario.Infraestructura/VeterinariaServicio.Usuario.Infraestructura.csproj" Id="bdad29a9-45d4-499f-8b26-6dbf44573941" />
+  </Folder>
+  <Project Path="docker-compose.dcproj">
+    <Build />
+  </Project>
+  <Project Path="VeterinariaServicio.Gateway/VeterinariaServicio.Gateway.csproj" />
+</Solution>
