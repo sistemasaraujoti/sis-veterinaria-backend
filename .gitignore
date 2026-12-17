@@ -1,0 +1,22 @@
+# .NET
+bin/
+obj/
+.vs/
+*.user
+*.suo
+*.log
+TestResults/
+# Secretos y configuración local (NUNCA subir)
+.env
+*.pfx
+*.p12
+*.pem
+certificados/
+appsettings.*.local.json
+secrets.json
+# Varios
+*.bak
+.idea/
+.vscode/
+Thumbs.db
+.DS_Store
